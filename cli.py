@@ -6,22 +6,27 @@ from github import GitHub
 
 
 def parse_arguments():
-    parser = argparse.ArgumentParser(
-        description="Find the users who are most enthusiastic about a GitHub organization"
-    )
+    parser = argparse.ArgumentParser(description="List repos for a team")
     parser.add_argument("organization", type=str, help="organization name")
+    parser.add_argument("team", type=str, help="team name")
     args = parser.parse_args()
     return args
 
 
-def main(organization: str):
+def main(organization: str, team: str):
     githubOrganization = service.GithubOrganization(GitHub(), organization)
-    return f"""
+    repos = githubOrganization.list_repositories_for_team(team)
+    result = f"""
     Organization: {organization}
-    {githubOrganization.num_repositories()} repositories in total
-    """
+    Team: {team}
+    {len(repos)} repositories in total
+
+"""
+    for repo, desc in repos.items():
+        result += f"    {repo}: {desc['description']}\n"
+    return result
 
 
 if __name__ == "__main__":
     args = parse_arguments()
-    print(main(args.organization))
+    print(main(args.organization, args.team))

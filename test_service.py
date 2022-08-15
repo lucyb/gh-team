@@ -1,15 +1,18 @@
 import json
 import unittest
-from github import GitHub
 
 import service
 
 
 class GitHubStub:
-    def list_repositories(self, organization, page=1):
+    def show_team(self, organization, team):
+        with open("test_data/team.json") as json_file:
+            return json.load(json_file)
+
+    def list_repositories_for_team(self, url, page):
         if page > 1:
             return []
-        with open("test_data/repositories.json") as json_file:
+        with open("test_data/team_repositories.json") as json_file:
             return json.load(json_file)
 
 
@@ -19,13 +22,12 @@ class TestGithubOrganization(unittest.TestCase):
             GitHubStub(), organization="test-org"
         )
 
-    def test_list_repositories_has_repository_name(self):
-        output = self.GithubOrganisation.list_repositories()
-        self.assertIn("Hello-World", output)
+    def test_list_repositories_for_team_returns_names(self):
+        team = "pipeline-team"
 
-    def test_num_repositories_returns_correct_count(self):
-        output = self.GithubOrganisation.num_repositories()
-        self.assertEqual(2, output)
+        output = self.GithubOrganisation.list_repositories_for_team(team)
+
+        self.assertIn(".github", output)
 
 
 if __name__ == "__main__":
