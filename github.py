@@ -1,3 +1,4 @@
+from datetime import datetime
 import os
 
 import requests
@@ -23,6 +24,22 @@ class GitHub:
         headers, auth = self._create_headers()
         results_per_page = 100  # max allowed by API
         params = {"per_page": results_per_page, "page": page}
+        r = requests.get(
+            url=url,
+            headers=headers,
+            auth=auth,
+            params=params,
+        )
+        r.raise_for_status()
+        return r.json()
+
+    def list_issues_for_repository(
+        self, organization: str, repository: str, since: datetime
+    ):
+        url = f"https://api.github.com/repos/{organization}/{repository}/issues"
+        headers, auth = self._create_headers()
+        results_per_page = 100  # max allowed by API
+        params = {"per_page": results_per_page, "page": 1, "since": since}
         r = requests.get(
             url=url,
             headers=headers,

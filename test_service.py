@@ -15,6 +15,10 @@ class GitHubStub:
         with open("test_data/team_repositories.json") as json_file:
             return json.load(json_file)
 
+    def list_issues_for_repository(self, organization, repo, since):
+        with open("test_data/issues.json") as json_file:
+            return json.load(json_file)
+
 
 class TestGithubOrganization(unittest.TestCase):
     def setUp(self):
@@ -28,6 +32,14 @@ class TestGithubOrganization(unittest.TestCase):
         output = self.GithubOrganisation.list_repositories_for_team(team)
 
         self.assertIn("testrepo", output)
+
+    def test_list_issues_for_repository_returns_expected_issue(self):
+        output = self.GithubOrganisation.list_issues_for_repository("octotest")
+
+        self.assertIn(2030, output)
+        self.assertIn(
+            "Test issue: Finalise Release when complete", output[2030]["title"]
+        )
 
 
 if __name__ == "__main__":

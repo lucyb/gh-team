@@ -1,9 +1,12 @@
+from datetime import datetime, timedelta
+
+
 class GithubOrganization:
     def __init__(self, github: object, organization: str) -> None:
         self.github = github
         self.organization = organization
 
-    def list_repositories_for_team(self, team, created_since=30):
+    def list_repositories_for_team(self, team):
         repositories = {}
         page = 1
         team = self.github.show_team(self.organization, team)
@@ -12,10 +15,24 @@ class GithubOrganization:
         while results:
             for repository in results:
                 repositories[repository["name"]] = {
-                    "description": repository["description"],
-                    "issues_url": repository["issues_url"],
+                    "description": repository["description"]
                 }
             page += 1
             results = self.github.list_repositories_for_team(repos_url, page)
 
         return repositories
+
+    def list_issues_for_repository(self, repository):
+        since = datetime.now() - timedelta(days=30)
+        issues = self.github.list_issues_for_repository(
+            self.organization, repository, since
+        )
+        results = {}
+        for issue in issues:
+            # The API returns all changed issues, but we only want newly created ones
+            if datetime.strptime(issue["created_at"], "%Y-%m-%dT%H:%M:%SZ") >= since:
+                results[issue["number"]] = {
+                    "title": issue["title"],
+                    "created": issue["created_at"],
+                }
+        return results
