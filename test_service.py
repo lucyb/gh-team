@@ -23,11 +23,11 @@ class TestGithubOrganization(unittest.TestCase):
         )
 
     def test_list_repositories_for_team_returns_names(self):
-        team = "pipeline-team"
+        team = "octotest"
 
         output = self.GithubOrganisation.list_repositories_for_team(team)
 
-        self.assertIn(".github", output)
+        self.assertIn("testrepo", output)
 
 
 if __name__ == "__main__":
