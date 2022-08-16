@@ -9,7 +9,7 @@ class TestCli(unittest.TestCase):
         self.assertIn(expected_output, cli.main("opensafely-core", "pipeline-team"))
 
     def test_main_returns_number_of_repositories(self):
-        expected_output = "50 repositories in total"
+        expected_output = "23 repositories in total"
         self.assertIn(expected_output, cli.main("opensafely-core", "pipeline-team"))
 
     def test_main_returns_repository_name(self):
