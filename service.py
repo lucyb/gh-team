@@ -30,7 +30,8 @@ class GithubOrganization:
         results = {}
         for issue in issues:
             # The API returns all changed issues, but we only want newly created ones
-            if datetime.strptime(issue["created_at"], "%Y-%m-%dT%H:%M:%SZ") >= since:
+            # The API also returns PRs as issues, so we ignore those
+            if datetime.strptime(issue["created_at"], "%Y-%m-%dT%H:%M:%SZ") >= since and "pull_request" not in issue:
                 results[issue["number"]] = {
                     "title": issue["title"],
                     "created": issue["created_at"],
