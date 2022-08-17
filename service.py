@@ -43,3 +43,24 @@ class GithubOrganization:
                     "url": issue["html_url"],
                 }
         return results
+
+    def list_pull_requests_for_repository(self, repository, ignore_dependabot=True):
+        pull_requests = self.github.list_pull_requests_for_repository(
+            self.organization, repository
+        )
+        results = {}
+        for pr in pull_requests:
+            if ignore_dependabot and pr["user"]["login"] == "dependabot[bot]":
+                continue
+            results[pr["number"]] = {
+                "title": pr["title"],
+                "created": pr["created_at"],
+                "author": pr["user"]["login"],
+                "url": pr["html_url"],
+            }
+        return results
+
+    def oldest_pull_request_age(self, pull_requests):
+        oldest_pr = pull_requests[list(pull_requests)[-1]]
+        created_at = datetime.strptime(oldest_pr["created"], "%Y-%m-%dT%H:%M:%SZ")
+        return datetime.now() - created_at
