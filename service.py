@@ -14,9 +14,10 @@ class GithubOrganization:
         results = self.github.list_repositories_for_team(repos_url, page)
         while results:
             for repository in results:
-                repositories[repository["name"]] = {
-                    "description": repository["description"]
-                }
+                if not repository["archived"]:
+                    repositories[repository["name"]] = {
+                        "description": repository["description"]
+                    }
             page += 1
             results = self.github.list_repositories_for_team(repos_url, page)
 

@@ -3,7 +3,7 @@ import cli
 
 def test_main_returns_organization_name():
     organization_name = "Organization: opensafely-core"
-    number_of_repos = "23 repositories in total"
+    number_of_repos = "22 repositories in total"
     repo_name = "job-runner"
     issue_for_repo = "Issue #"
 
