@@ -1,29 +1,21 @@
-import unittest
-
 import cli
 
 
-class TestCli(unittest.TestCase):
-    def test_main_returns_organization_name(self):
-        expected_output = "Organization: opensafely-core"
-        self.assertIn(expected_output, cli.main("opensafely-core", "pipeline-team"))
+def test_main_returns_organization_name():
+    organization_name = "Organization: opensafely-core"
+    number_of_repos = "23 repositories in total"
+    repo_name = "job-runner"
+    issue_for_repo = "Issue #"
 
-    def test_main_returns_number_of_repositories(self):
-        expected_output = "23 repositories in total"
-        self.assertIn(expected_output, cli.main("opensafely-core", "pipeline-team"))
+    result = cli.main("opensafely-core", "pipeline-team")
 
-    def test_main_returns_repository_name(self):
-        expected_output = "job-runner"
-        self.assertIn(expected_output, cli.main("opensafely-core", "pipeline-team"))
-
-    def test_main_doesnt_return_repository_name_for_different_team(self):
-        expected_output = "cohort-extractor"
-        self.assertNotIn(expected_output, cli.main("opensafely-core", "pipeline-team"))
-
-    def test_main_shows_issues_for_repository(self):
-        expected_output = "Issue #"
-        self.assertIn(expected_output, cli.main("opensafely-core", "pipeline-team"))
+    assert organization_name in result
+    assert number_of_repos in result
+    assert repo_name in result
+    assert issue_for_repo in result
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_main_doesnt_return_repository_name_for_different_team():
+    expected_output = "cohort-extractor"
+
+    assert not (expected_output in cli.main("opensafely-core", "pipeline-team"))
