@@ -10,6 +10,7 @@ def parse_arguments():
     parser = argparse.ArgumentParser(description="List repos for a team")
     parser.add_argument("organization", type=str, help="organization name")
     parser.add_argument("team", type=str, help="team name")
+    parser.add_argument("issues_since", type=int, help="Show issues created since (in days)")
     args = parser.parse_args()
     return args
 
@@ -62,14 +63,14 @@ def display_prs(prs):
     return result
 
 
-def main(organization: str, team: str):
+def main(organization: str, team: str, issues_since: int):
     githubOrganization = service.GithubOrganization(GitHub(), organization)
     repos = githubOrganization.list_repositories_for_team(team)
 
     init()
     print(Fore.WHITE + Style.BRIGHT + display_main(organization, team, len(repos)))
     for repo, desc in repos.items():
-        issues = githubOrganization.list_issues_for_repository(repo)
+        issues = githubOrganization.list_issues_for_repository(repo, issues_since)
         prs = githubOrganization.list_pull_requests_for_repository(repo)
         oldest_pr = (
             githubOrganization.oldest_pull_request_age(prs).days if prs else None
@@ -90,4 +91,4 @@ def main(organization: str, team: str):
 if __name__ == "__main__":
     args = parse_arguments()
 
-    main(args.organization, args.team)
+    main(args.organization, args.team, args.issues_since)

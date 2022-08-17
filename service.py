@@ -23,8 +23,8 @@ class GithubOrganization:
 
         return repositories
 
-    def list_issues_for_repository(self, repository):
-        since = datetime.now() - timedelta(days=30)
+    def list_issues_for_repository(self, repository, since_days=30):
+        since = datetime.now() - timedelta(days=since_days)
         issues = self.github.list_issues_for_repository(
             self.organization, repository, since
         )
