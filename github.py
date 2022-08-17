@@ -64,3 +64,44 @@ class GitHub:
         )
         r.raise_for_status()
         return r.json()
+
+    def list_labels_for_repository(self, organization: str, repository: str):
+        url = f"https://api.github.com/repos/{organization}/{repository}/labels"
+        headers, auth = self._create_headers()
+        results_per_page = 100  # max allowed by API
+        params = {"per_page": results_per_page, "page": 1}
+        r = requests.get(
+            url=url,
+            headers=headers,
+            auth=auth,
+            params=params,
+        )
+        r.raise_for_status()
+        return r.json()
+
+    def add_label_to_repository(
+        self, organization: str, repository: str, label: str, color: str
+    ):
+        url = f"https://api.github.com/repos/{organization}/{repository}/labels"
+        headers, auth = self._create_headers()
+        data = {"name": label, "color": color}
+        r = requests.post(
+            url=url,
+            headers=headers,
+            auth=auth,
+            json=data,
+        )
+        r.raise_for_status()
+        return r.json()
+
+    def delete_label_from_repository(
+        self, organization: str, repository: str, label: str
+    ):
+        url = f"https://api.github.com/repos/{organization}/{repository}/labels/{label}"
+        headers, auth = self._create_headers()
+        r = requests.delete(
+            url=url,
+            headers=headers,
+            auth=auth,
+        )
+        r.raise_for_status()

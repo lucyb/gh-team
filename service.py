@@ -1,4 +1,6 @@
 from datetime import datetime, timedelta
+import random
+from requests import HTTPError
 
 
 class GithubOrganization:
@@ -16,7 +18,7 @@ class GithubOrganization:
             for repository in results:
                 if not repository["archived"]:
                     repositories[repository["name"]] = {
-                        "description": repository["description"]
+                        "description": repository["description"],
                     }
             page += 1
             results = self.github.list_repositories_for_team(repos_url, page)
@@ -64,3 +66,34 @@ class GithubOrganization:
         oldest_pr = pull_requests[list(pull_requests)[-1]]
         created_at = datetime.strptime(oldest_pr["created"], "%Y-%m-%dT%H:%M:%SZ")
         return datetime.now() - created_at
+
+    def list_labels_for_team(self, team):
+        labels = set()
+        for repo in self.list_repositories_for_team(team).keys():
+            result = self.github.list_labels_for_repository(self.organization, repo)
+            labels.update(r["name"] for r in result)
+        return labels
+
+    def add_label_to_team(self, team, label):
+        label_color = random_color()
+        for repo in self.list_repositories_for_team(team).keys():
+            self.github.add_label_to_repository(
+                self.organization, repo, label, label_color
+            )
+
+    def delete_label_from_team(self, team, label):
+        removed_from = []
+        for repo in self.list_repositories_for_team(team).keys():
+            try:
+                self.github.delete_label_from_repository(self.organization, repo, label)
+            except HTTPError as e:
+                if e.response.status_code == 404:
+                    continue
+            else:
+                removed_from.append(repo)
+        return removed_from
+
+
+def random_color():
+    r = lambda: random.randint(0, 255)
+    return "{:02x}{:02x}{:02x}".format(r(), r(), r())

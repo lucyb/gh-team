@@ -1,16 +1,13 @@
-import argparse
-
 import typer
-from rich import print
+from rich.console import Console
+from rich.theme import Theme
 from rich.progress import Progress, SpinnerColumn, TextColumn
 
 import service
 from github import GitHub
 
-app = typer.Typer()
 
-from rich.console import Console
-from rich.theme import Theme
+app = typer.Typer()
 
 console = Console(theme=Theme({"repr.number": "white"}))
 
@@ -84,6 +81,7 @@ def show(organization: str, team: str, issues_since: int):
         oldest_pr = (
             githubOrganization.oldest_pull_request_age(prs).days if prs else None
         )
+
         console.print(display_repo(repo, desc["description"], len(issues), len(prs)))
         if oldest_pr:
             console.print(display_oldest_pr(oldest_pr))
@@ -91,8 +89,43 @@ def show(organization: str, team: str, issues_since: int):
         console.print(display_prs(prs))
 
 
-if __name__ == "__main__":
-    args = parse_arguments()
+@app.command()
+def label(action: str, organization: str, team: str):
+    githubOrganization = service.GithubOrganization(GitHub(), organization)
+
+    if action == "list":
+        with Progress(
+            SpinnerColumn(),
+            TextColumn("[progress.description]{task.description}"),
+            transient=True,
+        ) as progress:
+            progress.add_task(description="Waiting for GitHub...", total=None)
+            labels = githubOrganization.list_labels_for_team(team)
+            console.print("\n")
+            for label in labels:
+                console.print(f"[green]{label}[/green]")
+    elif action == "add":
+        label = typer.prompt("What's the name of the label you'd like to add?")
+        with Progress(
+            SpinnerColumn(),
+            TextColumn("[progress.description]{task.description}"),
+            transient=True,
+        ) as progress:
+            progress.add_task(description="Waiting for GitHub...", total=None)
+            githubOrganization.add_label_to_team(team, label)
+            console.print(f"\n[green]Successfully added {label}[/green]")
+    elif action == "delete":
+        label = typer.prompt("What's the name of the label you'd like to delete?")
+        with Progress(
+            SpinnerColumn(),
+            TextColumn("[progress.description]{task.description}"),
+            transient=True,
+        ) as progress:
+            progress.add_task(description="Waiting for GitHub...", total=None)
+            repos = githubOrganization.delete_label_from_team(team, label)
+            console.print(f"\n[green]Successfully removed {label} from {repos}[/green]")
+    else:
+        console.print("[red]Not implemented yet[/red]")
 
 
 if __name__ == "__main__":
