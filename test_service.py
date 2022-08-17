@@ -1,5 +1,5 @@
 import json
-import unittest
+import pytest
 
 import service
 
@@ -20,31 +20,24 @@ class GitHubStub:
             return json.load(json_file)
 
 
-class TestGithubOrganization(unittest.TestCase):
-    def setUp(self):
-        self.GithubOrganisation = service.GithubOrganization(
-            GitHubStub(), organization="test-org"
-        )
-
-    def test_list_repositories_for_team_returns_names(self):
-        team = "octotest"
-
-        output = self.GithubOrganisation.list_repositories_for_team(team)
-
-        self.assertIn("testrepo", output)
-
-    def test_list_issues_for_repository_returns_expected_issue(self):
-        output = self.GithubOrganisation.list_issues_for_repository("octotest")
-
-        self.assertIn(2030, output)
-        self.assertIn(
-            "Test issue: Finalise Release when complete", output[2030]["title"]
-        )
-        self.assertIn(
-            "https://github.com/opensafely-core/job-server/issues/2030",
-            output[2030]["url"],
-        )
+@pytest.fixture()
+def githubService():
+    return service.GithubOrganization(GitHubStub(), organization="test-org")
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_list_repositories_for_team_returns_names(githubService):
+    output = githubService.list_repositories_for_team("octotest")
+
+    assert "testrepo" in output
+
+
+def test_list_issues_for_repository_returns_expected_issue(githubService):
+    output = githubService.list_issues_for_repository("octotest")
+
+    assert 2030 in output
+    assert "Test issue: Finalise Release when complete" in output[2030]["title"]
+    assert (
+        "https://github.com/opensafely-core/job-server/issues/2030"
+        in output[2030]["url"]
+    )
+    assert "bloodearnest" in output[2030]["author"]
