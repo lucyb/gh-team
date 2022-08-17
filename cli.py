@@ -1,5 +1,6 @@
 import argparse
 
+from colorama import init, Fore, Back, Style
 
 import service
 from github import GitHub
@@ -13,39 +14,80 @@ def parse_arguments():
     return args
 
 
+def display_main(organization: str, team: str, num_repos: int):
+    result = f"""
+    Organization: {organization}
+    Team: {team}
+    {num_repos} repositories in total
+
+"""
+    return result
+
+
+def display_repo(repo, desc, num_issues, num_prs):
+    result = ""
+    result += f"    {repo}: {desc}\n"
+
+    result += f"        {num_issues} new issues\n"
+    result += f"        {num_prs} open PRs\n"
+
+    return result
+
+
+def display_oldest_pr(oldest_pr):
+    result = ""
+    if oldest_pr:
+        result += f"        Oldest PR is {oldest_pr} days old\n"
+
+    return result
+
+
+def display_issues(issues):
+    result = ""
+    for number, issue in issues.items():
+        result += (
+            f"        Issue #{number}: {issue['title']} (Created {issue['created']} by {issue['author']})\n"
+            f"        {issue['url']}\n"
+        )
+    return result
+
+
+def display_prs(prs):
+    result = ""
+    for number, pr in prs.items():
+        result += (
+            f"        PR #{number}: {pr['title']} (Created {pr['created']} by {pr['author']})\n"
+            f"        {pr['url']}\n"
+        )
+    return result
+
+
 def main(organization: str, team: str):
     githubOrganization = service.GithubOrganization(GitHub(), organization)
     repos = githubOrganization.list_repositories_for_team(team)
 
-    result = f"""
-    Organization: {organization}
-    Team: {team}
-    {len(repos)} repositories in total
-
-"""
+    init()
+    print(Fore.WHITE + Style.BRIGHT + display_main(organization, team, len(repos)))
     for repo, desc in repos.items():
-        result += f"    {repo}: {desc['description']}\n"
         issues = githubOrganization.list_issues_for_repository(repo)
         prs = githubOrganization.list_pull_requests_for_repository(repo)
-
-        result += f"        {len(issues)} new issues\n"
-        result += f"        {len(prs)} open PRs\n"
-        if prs:
-            result += f"        Oldest PR is {githubOrganization.oldest_pull_request_age(prs).days} days old\n"
-        for number, issue in issues.items():
-            result += (
-                f"        Issue #{number}: {issue['title']} (Created {issue['created']} by {issue['author']})\n"
-                f"        {issue['url']}\n"
-            )
-
-        for number, pr in prs.items():
-            result += (
-                f"        PR #{number}: {pr['title']} (Created {pr['created']} by {pr['author']})\n"
-                f"        {pr['url']}\n"
-            )
-    return result
+        oldest_pr = (
+            githubOrganization.oldest_pull_request_age(prs).days if prs else None
+        )
+        print(
+            Fore.WHITE + Style.NORMAL + display_repo(repo, desc["description"], len(issues), len(prs))
+        )
+        if oldest_pr:
+            if oldest_pr > 30:
+                print(Fore.RED + display_oldest_pr(oldest_pr))
+            else:
+                print(Fore.WHITE + display_oldest_pr(oldest_pr))
+        print(Fore.WHITE + Style.DIM + display_issues(issues))
+        print(Fore.WHITE + Style.DIM + display_prs(prs))
+    print(Style.RESET_ALL)
 
 
 if __name__ == "__main__":
     args = parse_arguments()
-    print(main(args.organization, args.team))
+
+    main(args.organization, args.team)

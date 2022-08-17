@@ -1,21 +1,24 @@
 import cli
 
 
-def test_main_returns_organization_name():
+def test_display_main_returns_organization_name():
     organization_name = "Organization: opensafely-core"
+    team = "Test test"
+
+    result = cli.display_main(organization_name, team, 22)
+
     number_of_repos = "22 repositories in total"
+
+    assert organization_name in result
+    assert team in result
+    assert number_of_repos in result
+
+
+def test_display_repo_returns_repo_name():
     repo_name = "job-runner"
     issue_for_repo = "Issue #"
 
-    result = cli.main("opensafely-core", "pipeline-team")
+    result = cli.display_repo(repo_name, {}, 123, 345)
 
-    assert organization_name in result
-    assert number_of_repos in result
     assert repo_name in result
-    assert issue_for_repo in result
-
-
-def test_main_doesnt_return_repository_name_for_different_team():
-    expected_output = "cohort-extractor"
-
-    assert not (expected_output in cli.main("opensafely-core", "pipeline-team"))
+    assert "123" in result
