@@ -10,7 +10,9 @@ def parse_arguments():
     parser = argparse.ArgumentParser(description="List repos for a team")
     parser.add_argument("organization", type=str, help="organization name")
     parser.add_argument("team", type=str, help="team name")
-    parser.add_argument("issues_since", type=int, help="Show issues created since (in days)")
+    parser.add_argument(
+        "issues_since", type=int, help="Show issues created since (in days)"
+    )
     args = parser.parse_args()
     return args
 
@@ -76,7 +78,9 @@ def main(organization: str, team: str, issues_since: int):
             githubOrganization.oldest_pull_request_age(prs).days if prs else None
         )
         print(
-            Fore.WHITE + Style.NORMAL + display_repo(repo, desc["description"], len(issues), len(prs))
+            Fore.WHITE
+            + Style.NORMAL
+            + display_repo(repo, desc["description"], len(issues), len(prs))
         )
         if oldest_pr:
             if oldest_pr > 30:

@@ -16,7 +16,6 @@ def test_display_main_returns_organization_name():
 
 def test_display_repo_returns_repo_name():
     repo_name = "job-runner"
-    issue_for_repo = "Issue #"
 
     result = cli.display_repo(repo_name, {}, 123, 345)
 
