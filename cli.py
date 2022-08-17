@@ -28,7 +28,8 @@ def main(organization: str, team: str):
         issues = githubOrganization.list_issues_for_repository(repo)
         for number, issue in issues.items():
             result += (
-                f"    Issue #{number}: {issue['title']} (Created {issue['created']})\n"
+                f"    Issue #{number}: {issue['title']} (Created {issue['created']} by {issue['author']})\n"
+                f"    {issue['url']}\n"
             )
     return result
 

@@ -40,6 +40,10 @@ class TestGithubOrganization(unittest.TestCase):
         self.assertIn(
             "Test issue: Finalise Release when complete", output[2030]["title"]
         )
+        self.assertIn(
+            "https://github.com/opensafely-core/job-server/issues/2030",
+            output[2030]["url"],
+        )
 
 
 if __name__ == "__main__":
