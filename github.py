@@ -25,11 +25,17 @@ class GitHub:
         headers, auth = self._create_headers()
         return self._get(url, headers, auth, {})
 
-    def list_repositories_for_team(self, url: str, page: int = 1):
+    def list_repositories_for_team_by_page(self, url: str, page: int = 1):
         headers, auth = self._create_headers()
         results_per_page = 100  # max allowed by API
         params = {"per_page": results_per_page, "page": page}
         return self._get(url, headers, auth, params)
+
+    def list_repositories_for_team(self, url: str):
+        page = 1
+        while results := self.list_repositories_for_team_by_page(url, page):
+            yield results
+            page += 1
 
     def list_issues_for_repository(
         self, organization: str, repository: str, since: datetime
