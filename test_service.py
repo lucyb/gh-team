@@ -54,3 +54,14 @@ def test_list_pull_requests_for_repository_returns_expected_pr(githubService):
         "https://github.com/opensafely-core/job-server/pull/2033" in output[2033]["url"]
     )
     assert "ghickman" in output[2033]["author"]
+
+
+@pytest.mark.freeze_time("2021-06-21")
+def test_oldest_pull_request_age_returns_age_of_last_pr(githubService):
+    pr_one = {"created": "2021-05-24T16:25:40Z"}
+    pr_two = {"created": "2021-03-18T12:13:29Z"}
+    pull_requests = {"one": pr_one, "two": pr_two}
+
+    result = githubService.oldest_pull_request_age(pull_requests)
+
+    assert result.days == 94
