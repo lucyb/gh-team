@@ -10,10 +10,9 @@ class GithubOrganization:
 
     def list_repositories_for_team(self, team):
         repositories = {}
-        team = self.github.show_team(self.organization, team)
-        repos_url = team["repositories_url"]
-
-        for repository in self.github.list_repositories_for_team(repos_url):
+        for repository in self.github.list_repositories_for_team(
+            self.organization, team
+        ):
             if not repository["archived"]:
                 repositories[repository["name"]] = {
                     "description": repository["description"],

@@ -40,7 +40,10 @@ class GitHub:
         params = {"per_page": results_per_page, "page": page}
         return self._get(url, params)
 
-    def list_repositories_for_team(self, url: str):
+    def list_repositories_for_team(self, organization: str, team: str):
+        team_data = self.show_team(organization, team)
+        url = team_data["repositories_url"]
+
         page = 1
         while results := self.list_repositories_for_team_by_page(url, page):
             yield from results
