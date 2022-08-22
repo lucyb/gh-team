@@ -17,6 +17,20 @@ class GitHub:
         r.raise_for_status()
         return r.json()
 
+    def _post(self, url, json_data):
+        r = session.post(
+            url=url,
+            json=json_data,
+        )
+        r.raise_for_status()
+        return r.json()
+
+    def _delete(self, url):
+        r = session.delete(
+            url=url,
+        )
+        r.raise_for_status()
+
     def show_team(self, organization: str, team: str):
         url = f"https://api.github.com/orgs/{organization}/teams/{team}"
         return self._get(url, {})
@@ -59,18 +73,10 @@ class GitHub:
     ):
         url = f"https://api.github.com/repos/{organization}/{repository}/labels"
         data = {"name": label, "color": color}
-        r = session.post(
-            url=url,
-            json=data,
-        )
-        r.raise_for_status()
-        return r.json()
+        return self._post(url, data)
 
     def delete_label_from_repository(
         self, organization: str, repository: str, label: str
     ):
         url = f"https://api.github.com/repos/{organization}/{repository}/labels/{label}"
-        r = session.delete(
-            url=url,
-        )
-        r.raise_for_status()
+        self._delete(url)
