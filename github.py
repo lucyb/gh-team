@@ -3,18 +3,15 @@ import os
 
 import requests
 
+session = requests.Session()
+session.headers = {"Accept": "application/vnd.github.v3+json"}
+session.auth = (os.environ["GITHUB_USER"], os.environ["GITHUB_TOKEN"])
+
 
 class GitHub:
-    def _create_headers(self):
-        headers = {"Accept": "application/vnd.github.v3+json"}
-        auth = (os.environ["GITHUB_USER"], os.environ["GITHUB_TOKEN"])
-        return headers, auth
-
-    def _get(self, url, headers, auth, params):
-        r = requests.get(
+    def _get(self, url, params):
+        r = session.get(
             url=url,
-            headers=headers,
-            auth=auth,
             params=params,
         )
         r.raise_for_status()
@@ -22,14 +19,12 @@ class GitHub:
 
     def show_team(self, organization: str, team: str):
         url = f"https://api.github.com/orgs/{organization}/teams/{team}"
-        headers, auth = self._create_headers()
-        return self._get(url, headers, auth, {})
+        return self._get(url, {})
 
     def list_repositories_for_team_by_page(self, url: str, page: int = 1):
-        headers, auth = self._create_headers()
         results_per_page = 100  # max allowed by API
         params = {"per_page": results_per_page, "page": page}
-        return self._get(url, headers, auth, params)
+        return self._get(url, params)
 
     def list_repositories_for_team(self, url: str):
         page = 1
@@ -41,37 +36,31 @@ class GitHub:
         self, organization: str, repository: str, since: datetime
     ):
         url = f"https://api.github.com/repos/{organization}/{repository}/issues"
-        headers, auth = self._create_headers()
         results_per_page = 100  # max allowed by API
         params = {"per_page": results_per_page, "page": 1, "since": since}
-        return self._get(url, headers, auth, params)
+        return self._get(url, params)
 
     def list_pull_requests_for_repository(
         self, organization: str, repository: str, state="open"
     ):
         url = f"https://api.github.com/repos/{organization}/{repository}/pulls"
-        headers, auth = self._create_headers()
         results_per_page = 100  # max allowed by API
         params = {"per_page": results_per_page, "page": 1, "state": state}
-        return self._get(url, headers, auth, params)
+        return self._get(url, params)
 
     def list_labels_for_repository(self, organization: str, repository: str):
         url = f"https://api.github.com/repos/{organization}/{repository}/labels"
-        headers, auth = self._create_headers()
         results_per_page = 100  # max allowed by API
         params = {"per_page": results_per_page, "page": 1}
-        return self._get(url, headers, auth, params)
+        return self._get(url, params)
 
     def add_label_to_repository(
         self, organization: str, repository: str, label: str, color: str
     ):
         url = f"https://api.github.com/repos/{organization}/{repository}/labels"
-        headers, auth = self._create_headers()
         data = {"name": label, "color": color}
-        r = requests.post(
+        r = session.post(
             url=url,
-            headers=headers,
-            auth=auth,
             json=data,
         )
         r.raise_for_status()
@@ -81,10 +70,7 @@ class GitHub:
         self, organization: str, repository: str, label: str
     ):
         url = f"https://api.github.com/repos/{organization}/{repository}/labels/{label}"
-        headers, auth = self._create_headers()
-        r = requests.delete(
+        r = session.delete(
             url=url,
-            headers=headers,
-            auth=auth,
         )
         r.raise_for_status()
