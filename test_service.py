@@ -9,7 +9,9 @@ class GitHubStub:
         with open("test_data/team.json") as json_file:
             return json.load(json_file)
 
-    def list_repositories_for_team(self, organization, team):
+    def list_repositories_for_team(self, url, page=1):
+        if page > 1:
+            return None
         with open("test_data/team_repositories.json") as json_file:
             return json.load(json_file)
 

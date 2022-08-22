@@ -35,19 +35,10 @@ class Client:
         url = f"https://api.github.com/orgs/{organization}/teams/{team}"
         return self._get(url, {})
 
-    def list_repositories_for_team_by_page(self, url: str, page: int = 1):
+    def list_repositories_for_team(self, url: str, page: int = 1):
         results_per_page = 100  # max allowed by API
         params = {"per_page": results_per_page, "page": page}
         return self._get(url, params)
-
-    def list_repositories_for_team(self, organization: str, team: str):
-        team_data = self.show_team(organization, team)
-        url = team_data["repositories_url"]
-
-        page = 1
-        while results := self.list_repositories_for_team_by_page(url, page):
-            yield from results
-            page += 1
 
     def list_issues_for_repository(
         self, organization: str, repository: str, since: datetime
