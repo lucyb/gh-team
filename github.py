@@ -34,7 +34,7 @@ class GitHub:
     def list_repositories_for_team(self, url: str):
         page = 1
         while results := self.list_repositories_for_team_by_page(url, page):
-            yield results
+            yield from results
             page += 1
 
     def list_issues_for_repository(
