@@ -8,7 +8,7 @@ session.headers = {"Accept": "application/vnd.github.v3+json"}
 session.auth = (os.environ["GITHUB_USER"], os.environ["GITHUB_TOKEN"])
 
 
-class GitHub:
+class API:
     def _get(self, url, params):
         r = session.get(
             url=url,
