@@ -33,6 +33,12 @@ def test_list_repositories_for_team_returns_names(githubService):
     assert "testrepo" in output
 
 
+def test_list_repositories_for_team_doesnt_return_archived_issue(githubService):
+    output = githubService.list_repositories_for_team("octotest")
+
+    assert "archivedrepo" not in output
+
+
 def test_list_issues_for_repository_returns_expected_issue(githubService):
     output = githubService.list_issues_for_repository("octotest")
 
