@@ -71,3 +71,17 @@ def test_oldest_pull_request_age_returns_age_of_last_pr(githubService):
     result = githubService.oldest_pull_request_age(pull_requests)
 
     assert result.days == 94
+
+
+def test_random_label_color_returned_for_name_deterministically():
+    color = service.random_label_color("testlabel")
+
+    assert len(color) == 6
+    assert color == service.random_label_color("testlabel")
+
+
+def test_random_label_color_returns_unique_color():
+    color = service.random_label_color("testlabel")
+
+    assert len(color) == 6
+    assert color != service.random_label_color("anothertestlabel")

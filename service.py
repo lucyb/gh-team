@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-import random
+import hashlib
 from requests import HTTPError
 
 
@@ -70,7 +70,7 @@ class GithubOrganization:
         return labels
 
     def add_label_to_team(self, team, label):
-        label_color = random_color()
+        label_color = random_label_color(label)
         for repo in self.list_repositories_for_team(team).keys():
             self.github.add_label_to_repository(
                 self.organization, repo, label, label_color
@@ -89,6 +89,5 @@ class GithubOrganization:
         return removed_from
 
 
-def random_color():
-    r = lambda: random.randint(0, 255)
-    return "{:02x}{:02x}{:02x}".format(r(), r(), r())
+def random_label_color(label_name: str):
+    return hashlib.sha1(label_name.encode("utf-8")).hexdigest()[-6:]
