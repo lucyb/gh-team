@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -e
+
+GITHUB_USER=$GITHUB_USER GITHUB_TOKEN=$GITHUB_TOKEN python cli.py $@

@@ -13,6 +13,18 @@ Install dependencies using
 Then run:
 `python3 cli.py {organization} {team}`
 
+## Install as a GH CLI extension
+
+Once you've gone through the setup instructions above and can run the tool manually, you can install the tool as a [GH CLI extension](https://cli.github.com/manual/gh_extension) using
+
+`gh extension install .`
+
+It can then be run using
+`gh team --help`
+
+For example, to show the latest stats for the pipeline team:
+`gh team show opensafely-core pipeline-team`
+
 ## Format Code Using Black
 `black *.py`
 
