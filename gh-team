@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
 set -e
 
-GITHUB_USER=$GITHUB_USER GITHUB_TOKEN=$GITHUB_TOKEN python cli.py $@
+if ! type -p python >/dev/null; then
+  echo "Python not found on the system" >&2
+  exit 1
+fi
+
+python "$(dirname $0)"/cli.py "$@"
