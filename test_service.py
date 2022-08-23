@@ -23,6 +23,10 @@ class GitHubStub:
         with open("test_data/pull_requests.json") as json_file:
             return json.load(json_file)
 
+    def list_labels_for_repository(self, organization, repo):
+        with open("test_data/repo_labels.json") as json_file:
+            return json.load(json_file)
+
 
 @pytest.fixture()
 def githubService():
@@ -73,6 +77,12 @@ def test_oldest_pull_request_age_returns_age_of_last_pr(githubService):
     result = githubService.oldest_pull_request_age(pull_requests)
 
     assert result.days == 94
+
+
+def test_list_labels_for_team(githubService):
+    expected ={"one", "two", "three"}
+
+    assert expected == githubService.list_labels_for_team("octotest")
 
 
 def test_random_label_color_returned_for_name_deterministically():

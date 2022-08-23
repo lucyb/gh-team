@@ -1,0 +1,29 @@
+[
+  {
+    "id": 2792625243,
+    "node_id": "MDU6TGFiZWwyNzkyNjI1MjQz",
+    "url": "https://api.github.com/repos/opensafely-core/job-server/labels/amir",
+    "name": "one",
+    "color": "8A11D3",
+    "default": false,
+    "description": "Issues related to the onboarding application voyage"
+  },
+  {
+    "id": 4345821672,
+    "node_id": "LA_kwDOEB6Gdc8AAAABAwf56A",
+    "url": "https://api.github.com/repos/opensafely-core/job-server/labels/amir/publish-repos",
+    "name": "two",
+    "color": "DE2F63",
+    "default": false,
+    "description": ""
+  },
+  {
+    "id": 2119846758,
+    "node_id": "MDU6TGFiZWwyMTE5ODQ2NzU4",
+    "url": "https://api.github.com/repos/opensafely-core/job-server/labels/bug",
+    "name": "three",
+    "color": "d73a4a",
+    "default": true,
+    "description": "Something isn't working"
+  }
+]
