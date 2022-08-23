@@ -27,6 +27,9 @@ class GitHubStub:
         with open("test_data/repo_labels.json") as json_file:
             return json.load(json_file)
 
+    def delete_label_from_repository(self, organization, repo, label):
+        pass
+
 
 @pytest.fixture()
 def githubService():
@@ -80,9 +83,16 @@ def test_oldest_pull_request_age_returns_age_of_last_pr(githubService):
 
 
 def test_list_labels_for_team(githubService):
-    expected ={"one", "two", "three"}
+    expected = {"one", "two", "three"}
 
     assert expected == githubService.list_labels_for_team("octotest")
+
+
+def test_delete_label_from_team(githubService):
+    result = githubService.delete_label_from_team("octotest", "label_name")
+
+    assert "testrepo" in result
+    assert "archivedrepo" not in result
 
 
 def test_random_label_color_returned_for_name_deterministically():
