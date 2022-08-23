@@ -5,7 +5,7 @@ Command line tool to show a summary of activity across a GitHub Team.
 This displays the number of newly created issues in the last 30 days, plus the currently open pull requests (including the age of the oldest).
 
 ## Run the tool
-Set GITHUB_USER and GITHUB_TOKEN environment variables to your github username and your personal access token.
+Set GITHUB_USER and GITHUB_TOKEN environment variables to your github username and your personal access token. Your personal access token will need to have repo and read:org scopes.
 
 Install dependencies using
 `pip install -r requirements.dev.txt`
@@ -29,7 +29,8 @@ For example, to show the latest stats for the pipeline team:
 `black *.py`
 
 ## Run unit tests
-`python3 test_service.py`
+`pytest`
 
-## Run e2e tests
-`python3 test_e2e.py`
+or
+
+`pytest --cov=.`
