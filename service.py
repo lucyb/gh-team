@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 import hashlib
-from requests import HTTPError
+from subprocess import CalledProcessError
 
 
 class GithubOrganization:
@@ -88,8 +88,7 @@ class GithubOrganization:
         for repo in self.list_repositories_for_team(team).keys():
             try:
                 self.github.delete_label_from_repository(self.organization, repo, label)
-            except HTTPError as e:
-                if e.response.status_code == 404:
+            except CalledProcessError:
                     continue
             else:
                 removed_from.append(repo)
