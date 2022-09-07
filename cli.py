@@ -63,7 +63,7 @@ def display_prs(prs):
 
 
 @app.command()
-def show(organization: str, team: str, issues_since: int=7):
+def show(organization: str, team: str, issues_since: int = 7):
     githubOrganization = service.GithubOrganization(Client(), organization)
     with Progress(
         SpinnerColumn(),

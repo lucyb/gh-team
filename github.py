@@ -1,76 +1,77 @@
+import subprocess
 from datetime import datetime
-import os
-
-import requests
-
-session = requests.Session()
-session.headers = {"Accept": "application/vnd.github.v3+json"}
-session.auth = (os.environ["GITHUB_USER"], os.environ["GITHUB_TOKEN"])
+import json
 
 
 class Client:
-    def _get(self, url, params):
-        r = session.get(
-            url=url,
-            params=params,
-        )
-        r.raise_for_status()
-        return r.json()
+    def _run(self, method, endpoint, fields):
+        cmd = [
+            "gh",
+            "api",
+            f"-X{method}",
+            "-H",
+            "Accept: application/vnd.github+json",
+            endpoint,
+        ]
+        for name, value in fields.items():
+            cmd += ["-f", f"{name}={value}"]
 
-    def _post(self, url, json_data):
-        r = session.post(
-            url=url,
-            json=json_data,
+        return subprocess.run(
+            cmd,
+            capture_output=True,
+            check=True,
         )
-        r.raise_for_status()
-        return r.json()
 
-    def _delete(self, url):
-        r = session.delete(
-            url=url,
-        )
-        r.raise_for_status()
+    def _get(self, endpoint, fields):
+        return json.loads(self._run("GET", endpoint, fields).stdout)
+
+    def _post(self, endpoint, fields):
+        return json.loads(self._run("POST", endpoint, fields).stdout)
+
+    def _delete(self, endpoint):
+        self._run("DELETE", endpoint, {})
 
     def show_team(self, organization: str, team: str):
-        url = f"https://api.github.com/orgs/{organization}/teams/{team}"
-        return self._get(url, {})
+        endpoint = f"/orgs/{organization}/teams/{team}"
+        return self._get(endpoint, {})
 
     def list_repositories_for_team(self, url: str, page: int = 1):
         results_per_page = 100  # max allowed by API
-        params = {"per_page": results_per_page, "page": page}
-        return self._get(url, params)
+        fields = {"per_page": results_per_page, "page": page}
+        return self._get(url, fields)
 
     def list_issues_for_repository(
         self, organization: str, repository: str, since: datetime
     ):
-        url = f"https://api.github.com/repos/{organization}/{repository}/issues"
+        endpoint = f"/repos/{organization}/{repository}/issues"
         results_per_page = 100  # max allowed by API
-        params = {"per_page": results_per_page, "page": 1, "since": since}
-        return self._get(url, params)
+        since_str = since.strftime("%Y-%m-%dT%H:%M:%SZ")
+        fields = {"per_page": results_per_page, "page": 1, "since": since_str}
+        return self._get(endpoint, fields)
 
     def list_pull_requests_for_repository(
         self, organization: str, repository: str, state="open"
     ):
-        url = f"https://api.github.com/repos/{organization}/{repository}/pulls"
+        endpoint = f"/repos/{organization}/{repository}/pulls"
         results_per_page = 100  # max allowed by API
-        params = {"per_page": results_per_page, "page": 1, "state": state}
-        return self._get(url, params)
+        fields = {"per_page": results_per_page, "page": 1, "state": state}
+        return self._get(endpoint, fields)
 
     def list_labels_for_repository(self, organization: str, repository: str):
-        url = f"https://api.github.com/repos/{organization}/{repository}/labels"
+        endpoint = f"/repos/{organization}/{repository}/labels"
         results_per_page = 100  # max allowed by API
-        params = {"per_page": results_per_page, "page": 1}
-        return self._get(url, params)
+        fields = {"per_page": results_per_page, "page": 1}
+        return self._get(endpoint, fields)
 
     def add_label_to_repository(
         self, organization: str, repository: str, label: str, color: str
     ):
-        url = f"https://api.github.com/repos/{organization}/{repository}/labels"
-        data = {"name": label, "color": color}
-        return self._post(url, data)
+        endpoint = f"/repos/{organization}/{repository}/labels"
+        fields = {"name": label, "color": color}
+        return self._post(endpoint, fields)
 
     def delete_label_from_repository(
         self, organization: str, repository: str, label: str
     ):
-        url = f"https://api.github.com/repos/{organization}/{repository}/labels/{label}"
-        self._delete(url)
+        endpoint = f"/repos/{organization}/{repository}/labels/{label}"
+        self._delete(endpoint)
