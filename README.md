@@ -15,6 +15,10 @@ Then run:
 
 Once you've gone through the setup instructions above and can run the tool manually, you can install the tool as a [GH CLI extension](https://cli.github.com/manual/gh_extension) using
 
+`python3 setup.py build`
+
+`cd gh-team`
+
 `gh extension install .`
 
 It can then be run using

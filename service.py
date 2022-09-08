@@ -89,7 +89,7 @@ class GithubOrganization:
             try:
                 self.github.delete_label_from_repository(self.organization, repo, label)
             except CalledProcessError:
-                    continue
+                continue
             else:
                 removed_from.append(repo)
         return removed_from
