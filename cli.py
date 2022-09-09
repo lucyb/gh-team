@@ -4,7 +4,7 @@ from rich.theme import Theme
 from rich.progress import Progress, SpinnerColumn, TextColumn
 
 import service
-from github import Client
+from github import GitHub
 
 
 app = typer.Typer()
@@ -64,7 +64,7 @@ def display_prs(prs):
 
 @app.command()
 def show(organization: str, team: str, issues_since: int = 7):
-    githubOrganization = service.GithubOrganization(Client(), organization)
+    githubOrganization = service.GithubOrganization(GitHub(), organization)
     with Progress(
         SpinnerColumn(),
         TextColumn("[progress.description]{task.description}"),
@@ -91,7 +91,7 @@ def show(organization: str, team: str, issues_since: int = 7):
 
 @app.command()
 def label(action: str, organization: str, team: str):
-    githubOrganization = service.GithubOrganization(Client(), organization)
+    githubOrganization = service.GithubOrganization(GitHub(), organization)
 
     if action == "list":
         with Progress(
