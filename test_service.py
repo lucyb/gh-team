@@ -49,7 +49,7 @@ def test_list_repositories_for_team_doesnt_return_archived_issue(githubService):
 
 
 def test_list_issues_for_repository_returns_expected_issue(githubService):
-    output = githubService.list_issues_for_repository("octotest")
+    output = githubService.list_issues_for_repository("octotest", since_days=3650)
 
     assert 2030 in output
     assert "Test issue: Finalise Release when complete" in output[2030]["title"]
