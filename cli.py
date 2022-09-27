@@ -63,7 +63,7 @@ def display_prs(prs):
 
 
 @app.command()
-def show(organization: str, team: str, issues_since: int = 7):
+def show(organization: str, team: str, issues_since: int = 7, all: bool = False):
     githubOrganization = service.GithubOrganization(GitHub(), organization)
     with Progress(
         SpinnerColumn(),
@@ -78,15 +78,16 @@ def show(organization: str, team: str, issues_since: int = 7):
     for repo, desc in repos.items():
         issues = githubOrganization.list_issues_for_repository(repo, issues_since)
         prs = githubOrganization.list_pull_requests_for_repository(repo)
-        oldest_pr = (
-            githubOrganization.oldest_pull_request_age(prs).days if prs else None
-        )
 
-        console.print(display_repo(repo, desc["description"], len(issues), len(prs)))
-        if oldest_pr:
-            console.print(display_oldest_pr(oldest_pr))
-        console.print(display_issues(issues))
-        console.print(display_prs(prs))
+        if all or prs or issues:
+            oldest_pr = (
+                githubOrganization.oldest_pull_request_age(prs).days if prs else None
+            )
+            console.print(display_repo(repo, desc["description"], len(issues), len(prs)))
+            if oldest_pr:
+                console.print(display_oldest_pr(oldest_pr))
+            console.print(display_issues(issues))
+            console.print(display_prs(prs))
 
 
 @app.command()
