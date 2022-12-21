@@ -79,9 +79,13 @@ class GithubOrganization:
     def add_label_to_team(self, team, label):
         label_color = random_label_color(label)
         for repo in self.list_repositories_for_team(team).keys():
-            self.github.add_label_to_repository(
-                self.organization, repo, label, label_color
-            )
+            try:
+                self.github.add_label_to_repository(
+                    self.organization, repo, label, label_color
+                )
+            except CalledProcessError as e:
+                if "already_exists" in e.stdout.decode("utf-8"): continue
+                raise e
 
     def delete_label_from_team(self, team, label):
         removed_from = []
